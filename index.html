@@ -6,7 +6,7 @@
 <title>TagDay sale manager</title>
 <meta name="claude:search" content="A prototype system for running a children's consignment sale. Consignors register and enter items, print barcode price tags, volunteers sign up for shifts, cashiers scan items at checkout, and organizers see each consignor's payout. Tagging can use generic price labels or itemized inventory. Consignors register and pay when sign-up opens, then follow steps on a home page with their account, seller agreement, fee, price-label orders, estimated earnings and seller report. Families also book drop-off, restock and pick-up times, and staff check them in on arrival. A public front page shows the sale's key dates and links. Admins manage presale passes, and a login page leads to each role. Admins have a settings page for sale details, registration, payouts, checkout, tagging, volunteers, emails, feature switches and schedules. Admins start new seasons (past seasons are kept), run a waitlist, block accounts, manage shifts and send group messages. An admin dashboard shows fees, bookings, volunteer coverage and inventory, with a switch to see the consignor's view. Teal and sunshine-yellow app with tabs, like a point-of-sale and consignment tracker in one.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fffaf0,#0d1f24);--card:light-dark(#ffffff,#15303a);--ink:light-dark(#14262b,#eef6f5);--mute:light-dark(#5b6b6e,#9fb5b6);
@@ -14,11 +14,13 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.5 Quicksand,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--teal);color:#fff;padding:22px max(4vw,16px) 0}
 .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:900}
 h1 span{color:var(--sun)}
+.disp,h1,main>h2,.fhead h2,.fhead h4,.fintro h3,.fsec h3,.fdates h3,.fsocial h3,.fbox h4,.fbadge{font-family:'Luckiest Guy',Quicksand,system-ui,sans-serif;font-weight:400;letter-spacing:.03em}
+main>h2{font-size:clamp(26px,3.4vw,34px)}
 .sub{margin:6px 0 0;color:#cfe6e6}
 .stats{display:flex;gap:28px;flex-wrap:wrap}
 .stat b{display:block;font-size:30px;font-weight:900;line-height:1;color:var(--sun)}
