@@ -55,6 +55,7 @@
 
 /* ---------- menus: <details class="fam-menu"><summary class="fam-hbtn">…</summary><div class="fam-pop">…</div></details> ---------- */
 .fam-menu { position: relative; }
+.fam-menu > summary { display: flex; }
 .fam-chev { width: 8px; height: 8px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: translateY(-2px) rotate(45deg); }
 .fam-menu[open] .fam-chev { transform: translateY(2px) rotate(225deg); }
 .fam-pop {
@@ -140,6 +141,10 @@ p.lead{margin:0 0 20px;color:var(--mute)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
 input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input,select,textarea{border-color:var(--fam-field)!important}
+main select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;text-overflow:ellipsis;background-color:var(--fam-card);background-image:linear-gradient(45deg,transparent 50%,var(--fam-link) 50%),linear-gradient(-45deg,transparent 50%,var(--fam-link) 50%);background-position:right 19px center,right 13px center;background-size:6px 6px;background-repeat:no-repeat}
+input{accent-color:var(--fam-link)}
+main select option{background:var(--fam-card);color:var(--fam-ink)}
 input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;margin:0 8px 0 0}
 .check{display:flex;align-items:center;font-weight:600;margin:12px 0 0}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 12px}
@@ -286,7 +291,7 @@ summary{cursor:pointer;font-weight:700}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:12px}.kpi b{font-size:24px}header{padding-top:12px}.top{gap:10px 16px}h1{font-size:26px}.sub{font-size:13px;margin-top:2px}
  .stats{gap:6px 18px;width:100%}.stat b{font-size:20px;display:inline}.stat small{font-size:12px;margin-left:4px}
  .role{width:100%}.role label{display:none}.role .bar{flex-wrap:nowrap}.role select{flex:1;min-width:0;padding-block:8px}
- nav{margin-top:12px;mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:none}
+ #nav{margin-top:12px;mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:none}
  nav a{padding:10px 12px}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 .sheets{margin-top:20px;display:grid;gap:24px;overflow-x:auto;justify-content:start}
