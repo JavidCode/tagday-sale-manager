@@ -132,6 +132,7 @@ nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:12px auto 0}
 nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:800;min-height:44px}
 nav a:hover{background:#ffffff1f}
 nav a.on{background:var(--bg);color:var(--ink)}
+.demo{background:var(--fam-yellow);color:var(--fam-yellow-ink);padding:10px max(4vw,16px);font-weight:600;font-size:15px}.demo p{max-width:1240px;margin:0 auto}.demo a{color:inherit;font-weight:800}
 main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 60px}
 h2{font-size:28px;line-height:1.1;margin:0 0 4px;font-weight:900}
 h3{margin:0 0 10px;font-size:19px}
@@ -341,6 +342,7 @@ summary{cursor:pointer;font-weight:700}
     <a href="#signup" data-r="p">Become a consignor</a>
   </nav>
 </header>
+<div class="demo noprint" id="demo" hidden></div>
 <main id="main"></main>
 <footer class="fam-footer noprint" id="foot"></footer>
 <div class="toast" id="toast"><span id="toastMsg"></span><button class="sun sm" id="undoBtn">Undo</button></div>
@@ -352,6 +354,14 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 
+// Dates and rules from the public Little Treasures Louisville page (littletsale.com), read Dec 27, 2026
+const EXTRA=`Doors open | Fri–Sat 10am–7pm
+Half-price hours | Sun 1pm–5pm
+Worker sign-ups open | Tue, Jan 12 at 8pm
+Worker shifts final by | Mon, Feb 1 at 11pm
+To earn 80% | 12 hours, including a re-sort shift`;
+const NOTICE='Demo only. The dates and rules come from the public Little Treasures Kid\'s Sale page for Louisville, checked Dec 27, 2026. This is not the official site, and nothing you enter here registers you for the sale.';
+const RULES='Up to 500 items in total, 250 of them hanging. Best 50 hanging items per gender for NB–12 months and for 10/12–18/20. Best 10 pairs of shoes and 5 pairs of jeans per gender. Drop & Go items must all be marked to donate. Regular drop-off is by appointment and takes 20–30 minutes.';
 function seed(){
   const c=[{id:101,name:'Rivera family',email:'rivera@example.com',phone:'555-0142',addr1:'210 Maple Ave',city:'Springfield',state:'KY',zip:'40000',agreed:Date.now()-864e6},
            {id:102,name:'Dana Okafor',email:'dana@example.com',phone:'555-0187',addr1:'48 Creek Rd',city:'Springfield',state:'KY',zip:'40001',agreed:Date.now()-432e6},
@@ -363,35 +373,36 @@ function seed(){
   const n={};
   const items=raw.map(([cid,desc,size,cat,price,disc,donate,sold])=>{n[cid]=(n[cid]||0)+1;
     return {id:cid+'-'+String(n[cid]).padStart(3,'0'),c:cid,desc,size,cat,price,disc:!!disc,donate:!!donate,sold:sold?{price,at:Date.now()-3600e3*n[cid]}:null}});
-  return {sale:{name:'Spring kids consignment sale',dates:'March 11–13, 2027',split:70,fee:10,half:false,tax:7,noTax:['Books'],bonus:10,limit:0,season:'Spring 2027',regCap:300,inventory:false,cats:false},
+  return {sale:{name:'Spring & summer kids\' sale',dates:'Feb. 12–14, 2027',split:70,fee:20,half:false,tax:6,noTax:[],bonus:10,limit:500,contactEmail:'',contactPhone:'',payTypes:['Cash','Card'],
+    city:'Louisville',venue:'MidAmerica Sports Center, 1906 Watterson Trail',website:'https://littletsale.com/location/louisville/',extra:EXTRA,notice:NOTICE,dropRules:RULES,season:'Spring 2027',regCap:300,inventory:false,cats:false},
     consignors:c,items,current:101,cart:[],sales:[],
-    shifts:[{id:1,day:'Thu',time:'9:00–1:00',role:'Drop-off & sorting',slots:6,names:['Maria','Ken','Priya']},
-            {id:2,day:'Thu',time:'1:00–5:00',role:'Sorting & racks',slots:6,names:['Jo','Dana Okafor'],cids:[{n:'Dana Okafor',c:102}]},
-            {id:3,day:'Fri',time:'8:00–12:00',role:'Checkout',slots:4,names:['Sam','Alex','Bea','Tom']},
-            {id:4,day:'Fri',time:'12:00–4:00',role:'Floor & restock',slots:5,names:[]},
-            {id:5,day:'Sat',time:'8:00–12:00',role:'Checkout (half-price day)',slots:4,names:['Lin']},
-            {id:6,day:'Sat',time:'12:00–3:00',role:'Pickup & teardown',slots:8,names:[]}],
+    shifts:[{id:1,date:'2027-02-08',time:'9:00–1:00',role:'Drop & Go unloading',slots:6,names:['Maria','Ken','Priya']},
+            {id:2,date:'2027-02-09',time:'1:00–5:00',role:'Inspector',slots:6,names:['Jo','Dana Okafor'],cids:[{n:'Dana Okafor',c:102}]},
+            {id:3,date:'2027-02-12',time:'10:00–2:00',role:'Checkout',slots:4,names:['Sam','Alex','Bea','Tom']},
+            {id:4,date:'2027-02-12',time:'2:00–6:00',role:'Runner',slots:5,names:[]},
+            {id:5,date:'2027-02-13',time:'7:00–11:00',role:'Re-sort for half-price day',slots:4,names:['Lin']},
+            {id:6,date:'2027-02-14',time:'5:00–9:00',role:'Teardown',slots:8,names:[]}],
     appts:seedAppts()};
 }
 function seedAppts(){
-  return [['Drop-off','Wed','4:00–4:30',4,[101,102],[101]],['Drop-off','Wed','4:30–5:00',4,[103],[]],['Drop-off','Wed','5:00–5:30',4,[],[]],
-    ['Drop-off','Wed','5:30–6:00',4,[],[]],['Drop-off','Thu','9:00–9:30',3,[],[]],['Drop-off','Thu','9:30–10:00',3,[],[]],
-    ['Restock','Fri','6:00–6:30',6,[102],[]],['Pick-up','Sat','4:00–4:30',5,[101],[]],['Pick-up','Sat','4:30–5:00',5,[],[]]]
-    .map(([kind,day,time,cap,booked,arrived],i)=>({id:i+1,kind,day,time,cap,booked,arrived}));
+  return [['Drop-off','2027-02-09','4:00–4:30',4,[101,102],[101]],['Drop-off','2027-02-09','4:30–5:00',4,[103],[]],['Pick-up','2027-02-17','4:00–4:30',12,[101],[]]]
+    .map(([kind,date,time,cap,booked,arrived],i)=>({id:i+1,kind,day:'',date,time,cap,booked,arrived,...(kind==='Drop-off'?{note:'Regular'}:{})}));
 }
 let S,undo=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+// one time: swap the old made-up March sale for the real February one, keeping a copy, the tag design and photos
+try{if(S&&S.sale&&S.sale.dates==='March 11–13, 2027'&&!localStorage.getItem('tagday-feb')){localStorage.setItem(KEY+'-march',JSON.stringify(S));const o=S;S=seed();S.role=o.role;if(o.sale.tag)S.sale.tag=o.sale.tag;if(o.sale.photos)S.sale.photos=o.sale.photos}localStorage.setItem('tagday-feb','1')}catch(e){}
 if(!S||!S.sale)S=seed();
 const KINDS=['Drop-off','Restock','Pick-up'];
 const AGREEMENT=`1. The sale may sell any item I check in, and may turn away any item that doesn't meet its guidelines.
 2. My registration fee is paid up front and is not refunded if I don't take part.
 3. Every item I bring is safe, legal to sell and not under a product recall.
-4. I receive {share}% of the selling price of my sold items, or {bonusShare}% if I work a qualifying volunteer shift. Checks are handed out at pick-up.
-5. Items I don't pick up by the end of pick-up time become the sale's property and are donated to charity.
+4. I receive {share}% of the selling price of my sold items, or {bonusShare}% if I work a qualifying volunteer shift. Checks are handed out at pick-up, or mailed within 7–10 days.
+5. Items I don't pick up by 6pm on pick-up day become the sale's property and are donated to charity.
 6. Items I mark to donate may be sold at half price on discount day.
 7. Items found without a tag or price may be sold at a fair price set by sale staff, with the money donated.
 8. The sale, the venue and its volunteers are not responsible for loss, theft or damage to my items.`;
-const DAYMAP={Wed:'2027-03-10',Thu:'2027-03-11',Fri:'2027-03-12',Sat:'2027-03-13'};
+const DAYMAP={Mon:'2027-02-08',Tue:'2027-02-09',Wed:'2027-02-10',Thu:'2027-02-11',Fri:'2027-02-12',Sat:'2027-02-13',Sun:'2027-02-14'};
 const chkInfo=k=>{const c=cons(k.cid),e=earn(k.cid),si=byC(k.cid).filter(i=>i.sold),disc=si.filter(i=>i.sold.price<i.price).length,ck=S.sale.chk;
   return {c,no:k.no,date:new Date(k.date).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'}),payee:c.name,amt:k.amt,words:words(k.amt),
     memo:ck.memo.replace(/\{id\}/g,c.id).replace(/\{season\}/g,S.sale.season),addr:c.payBy==='Mailed check'&&ck.addr?[c.name,c.addr1,c.addr2,[c.city,c.state].filter(Boolean).join(', ')+' '+(c.zip||'')].filter(x=>x&&x.trim()):[],
@@ -439,7 +450,7 @@ function fillSample(){let r=11;const rnd=()=>(r=(r*16807)%2147483647)/2147483647
     L=['Adams','Brooks','Carter','Diaz','Ellis','Foster','Garcia','Hughes','Irwin','James','Kim','Lopez','Moore','Nguyen','Owens','Patel','Reed','Silva','Turner','Walsh','Young','Bennett','Cruz','Fleming','Grant','Hale','Ito','Khan'],
     ST=['Maple Ave','Oak St','Birch Ln','Cedar Ct','Elm Dr','Willow Way','Pine Rd','Aspen Pl'],P=[1,2,2,3,3,3,4,4,5,5,6,8,10,12,15,20,25],tpl=S.consignors[0];
   const NOTE=['Brings a rolling rack','Prefers text','Shoes over limit last season','Twins, lots of 2T','Ask about crib','Returning since 2019'];
-  const TOTAL=150,REG=115;S.sale.regCap=REG;S.sale.fee=20;S.sale.volTiers=[{hrs:8,pct:75},{hrs:12,pct:80}];
+  const TOTAL=150,REG=115;S.sale.regCap=REG;S.sale.volTiers=[{hrs:8,pct:75},{hrs:12,pct:80}];
   // which accounts sell this season: first 3 keep their status; others mixed
   const ids=[];for(let id=104;id<101+TOTAL;id++)ids.push(id);
   const sellers=new Set(ids.filter(()=>true).sort(()=>rnd()-.5).slice(0,REG-regCount()));
@@ -458,7 +469,7 @@ function fillSample(){let r=11;const rnd=()=>(r=(r*16807)%2147483647)/2147483647
   const non=S.consignors.filter(c=>!c.registered&&c.id>103);non.slice(0,2).forEach(c=>{c.blocked=true;c.notes='Blocked: left items past pick-up twice'});
   S.waitlist=non.slice(2,7).map(c=>c.id);
   // past seasons: most non-sellers are families from earlier sales
-  if(!S.history.some(x=>x.season==='Spring 2026'))S.history.unshift({season:'Spring 2026',name:'Spring kids consignment sale',dates:'March 12–14, 2026',per:{}});
+  if(!S.history.some(x=>x.season==='Spring 2026'))S.history.unshift({season:'Spring 2026',name:'Past spring sale (sample)',dates:'Spring 2026',per:{}});
   const sp=S.history.find(x=>x.season==='Spring 2026'),fa=S.history.find(x=>x.season==='Fall 2026');
   S.consignors.filter(c=>c.id>103).forEach(c=>{const returning=c.registered?rnd()<.65:rnd()<.92;if(!returning)return;
     const seasons=rnd()<.55?[sp,fa]:[pick([sp,fa])];seasons.forEach(h=>{if(!h)return;const sold=15+Math.floor(rnd()*90),gross=round(sold*(3+rnd()*4));h.per[c.id]={gross,net:round(gross*.7),sold}})});
@@ -466,22 +477,23 @@ function fillSample(){let r=11;const rnd=()=>(r=(r*16807)%2147483647)/2147483647
   // drop-off and pick-up slots sized for the sale
   const times=(st,n)=>Array.from({length:n},(_,i)=>{const m=st+i*30,f=x=>`${(Math.floor(x/60)-1)%12+1}:${String(x%60).padStart(2,'0')}`;return f(m)+'–'+f(m+30)});
   let aid=Math.max(...S.appts.map(a=>a.id))+1;
-  [['Drop-off','2027-03-10',times(9*60,16),8],['Drop-off','2027-03-11',times(9*60,6),6],['Pick-up','2027-03-13',times(15*60,6),20]].forEach(([kind,date,ts,cap])=>ts.forEach(time=>{
-    if(!S.appts.some(a=>a.kind===kind&&a.date===date&&a.time===time))S.appts.push({id:aid++,kind,day:'',date,time,cap,booked:[],arrived:[]})}));
+  [['Drop-off','2027-02-08',times(9*60,22),4,'Drop & Go'],['Drop-off','2027-02-09',times(8*60,22),4,'Regular'],['Pick-up','2027-02-17',times(12*60,12),12]].forEach(([kind,date,ts,cap,note])=>ts.forEach(time=>{
+    if(!S.appts.some(a=>a.kind===kind&&a.date===date&&a.time===time))S.appts.push({id:aid++,kind,day:'',date,time,cap,booked:[],arrived:[],...(note?{note}:{})})}));
+  {const st=a=>{const [h,m]=a.time.split('–')[0].split(':').map(Number);return (h<(a.kind==='Pick-up'?12:8)?h+12:h)*60+m};S.appts.sort((a,b)=>a.date.localeCompare(b.date)||st(a)-st(b)).forEach((a,i)=>{a.id=i+1})}
   const slot=(kind,cid,arr)=>{const a=S.appts.filter(x=>x.kind===kind&&x.booked.length<x.cap).sort(()=>rnd()-.5)[0];if(a){a.booked.push(cid);if(arr)a.arrived.push(cid)}};
   S.consignors.filter(c=>c.registered&&c.id>103).forEach(c=>{if(rnd()<.92)slot('Drop-off',c.id,rnd()<.6);if(rnd()<.7)slot('Pick-up',c.id)});
   // volunteer shifts: more slots, about a third of sellers sign up
   S.shifts.forEach(x=>{x.slots=Math.max(x.slots*3,x.names.length)});
   S.shifts.forEach(x=>{x.slots=Math.max(x.slots*2,x.names.length)});S.consignors.filter(c=>c.registered&&c.id>103&&rnd()<.35).forEach(c=>{const want=rnd()<.45?1:rnd()<.6?2:3;S.shifts.filter(y=>y.names.length<y.slots).sort(()=>rnd()-.5).slice(0,want).forEach(x=>{x.names.push(c.name);x.cids.push({n:c.name,c:c.id})})});
-  {const D=(d,h)=>new Date(2027,2,d,Math.floor(h),Math.round((h%1)*60)).getTime();
+  {const D=(d,h)=>new Date(2027,1,d,Math.floor(h),Math.round((h%1)*60)).getTime();
    const sold=S.items.filter(i=>i.sold).sort(()=>rnd()-.5);
-   sold.forEach(i=>{const half=i.sold.price<i.price;i.sold.at=half?D(13,8+rnd()*6):rnd()<.15?D(11,17+rnd()*3):D(12,9+rnd()*10)});
+   sold.forEach(i=>{const half=i.sold.price<i.price;i.sold.at=half?D(14,11+rnd()*6):(q=>q<.12?D(10,12+rnd()*9):q<.35?D(11,9+rnd()*12):q<.72?D(12,10+rnd()*9):D(13,10+rnd()*9))(rnd())});
    sold.sort((a,b)=>a.sold.at-b.sold.at);let no=Math.max(1000,...S.sales.map(x=>x.no))+1;
    for(let k=0;k<sold.length;){const n=1+Math.floor(rnd()*12),grp=sold.slice(k,k+n);k+=n;const at=grp[grp.length-1].sold.at;
      const items=grp.map(i=>({id:i.id,price:i.sold.price,tax:round(i.sold.price*S.sale.tax/100)})),sub=round(items.reduce((a,x)=>a+x.price,0)),tax=round(items.reduce((a,x)=>a+x.tax,0)),total=round(sub+tax);
      const tt=rnd(),tenders=tt<.55?[{type:'Card',amt:total}]:tt<.9?[{type:'Cash',amt:Math.ceil(total)}]:[{type:'Cash',amt:10},{type:'Card',amt:round(total-10)}];
      S.sales.push({no:no++,at,register:'Register '+(1+Math.floor(rnd()*3)),items,sub,tax,total,tenders,change:round(tenders.reduce((a,t)=>a+t.amt,0)-total),refunds:[]})}}
-  S.shifts.forEach(x=>{x.here=x.here||[];x.miss=x.miss||[];if((x.date||'')<='2027-03-11')x.cids.forEach(k=>{if(rnd()<.9)x.here.push(k.c);else{x.miss.push(k.c);const c=cons(k.c);if(c){c.noShows=c.noShows||[];c.noShows.push({season:S.sale.season,shift:`${dl(x)} ${x.time} ${x.role}`})}}})});
+  S.shifts.forEach(x=>{x.here=x.here||[];x.miss=x.miss||[];if((x.date||'')<='2027-02-11')x.cids.forEach(k=>{if(rnd()<.9)x.here.push(k.c);else{x.miss.push(k.c);const c=cons(k.c);if(c){c.noShows=c.noShows||[];c.noShows.push({season:S.sale.season,shift:`${dl(x)} ${x.time} ${x.role}`})}}})});
   S.consignors.filter(c=>!c.registered&&!c.blocked).slice(0,2).forEach((c,i)=>{c.noShows=[{season:'Fall 2026',shift:'Sat 8:00–12:00 Checkout'}];if(i===0){c.noShows.push({season:'Spring 2026',shift:'Thu 1:00–5:00 Sorting'});c.volRevoked=true}});
   S.sampleV=2}
 
@@ -617,7 +629,7 @@ function migrate(){
   if(!S.checks)S.checks=[];if(!S.batches)S.batches=[];
   S.sale.chk=Object.assign({next:1001,memo:'Consignor #{id} · {season}',two:false,addr:true},S.sale.chk||{});
   if(!S.sale.volTiers)S.sale.volTiers=[];
-  S.sale=Object.assign({venue:'Springfield Expo Center',city:'Springfield',fb:'',ig:'',mailList:'',photos:[],headline:'The best selection of quality kids\' brands'},S.sale);
+  S.sale=Object.assign({venue:'',city:'',extra:'',notice:'',fb:'',ig:'',mailList:'',photos:[],headline:'The best selection of quality kids\' brands'},S.sale);
   S.sale.tag=Object.assign({style:'sheet',gender:true,donateBox:true,logo:'',name:true,band:true,acc:'#2f6b5a',foot:'',cut:'dashed',across:3,hole:true},S.sale.tag||{});
   S.sale.show=Object.assign({earn:true,potential:false,soldList:true},S.sale.show||{});
   if(S.gseq===undefined){
@@ -625,18 +637,19 @@ function migrate(){
     S.consignors.forEach(c=>{if(!c.orders.length&&seedO[c.id])c.orders.push({at:Date.now()-6*864e5,lines:seedO[c.id]})})}
   S.gseq=S.gseq||1;
   S.waitlist=S.waitlist||[];S.outbox=S.outbox||[];
-  if(!S.history)S.history=[{season:'Fall 2026',name:'Fall kids consignment sale',dates:'Sept 17–19, 2026',consignors:3,sold:212,gross:1268.5,paid:921.4,
+  if(!S.history)S.history=[{season:'Fall 2026',name:'Past fall sale (sample)',dates:'Fall 2026',consignors:3,sold:212,gross:1268.5,paid:921.4,
     per:{101:{gross:402,net:281.4,sold:71},102:{gross:610.5,net:488.4,sold:96},103:{gross:256,net:179.2,sold:45}}}];
-  if(!S.sched){S.sched={reg:{mode:'sched',from:'2026-12-08T20:00',to:''},items:{mode:'on'},labels:{mode:'on'},dropoff:{mode:'on'},volunteers:{mode:'on'},
-    presale:{mode:'sched',from:'2026-12-01T09:00',to:'2027-03-11T17:00'},reports:{mode:S.sale.reportsOpen?'on':'off'},half:{mode:S.sale.half?'on':'sched',from:'2027-03-13T00:00',to:'2027-03-13T23:59'}}}
-  if(!S.presales){S.passNo=5003;S.presales=[
-    {id:1,name:'Expecting and new parents',desc:'For families expecting or with a baby under one.',date:'2027-03-11',time:'5:00–7:00 PM',cap:150,price:0,regs:[{n:'Priya S.',email:'priya@example.com',pass:5001,at:Date.now()-864e5}]},
-    {id:2,name:'Teachers, nurses and military',desc:'Bring a work or military ID.',date:'2027-03-11',time:'7:00–8:00 PM',cap:100,price:0,regs:[]},
-    {id:3,name:'Early bird pass',desc:'Open to anyone. Pay at the door.',date:'2027-03-11',time:'4:00–5:00 PM',cap:50,price:5,regs:[{n:'Marcus T.',email:'marcus@example.com',pass:5002,at:Date.now()-432e5}]}]}
-  if(!S.psV2){S.psV2=1;const nid=()=>Math.max(0,...S.presales.map(x=>x.id))+1;
-    S.presales.push({id:nid(),name:'Volunteer presale',desc:'For consignors who work a volunteer shift. Show your seller number at the door.',date:'2027-03-10',time:'5:00–9:00 PM',cap:0,price:0,who:'vol',hrs:2,regs:[]});
-    S.presales.push({id:nid(),name:'Early bird volunteer presale',desc:'First in the door, for consignors who work 12 hours or more.',date:'2027-03-10',time:'12:00–9:00 PM',cap:0,price:0,who:'vol',hrs:12,regs:[]});
-    S.presales.push({id:nid(),name:'Seller presale',desc:'Every registered consignor can shop. Show your seller number at the door.',date:'2027-03-10',time:'7:00–9:00 PM',cap:0,price:0,who:'sellers',regs:[]})}
+  if(!S.sched){S.sched={reg:{mode:'sched',from:'2026-12-10T20:00',to:''},items:{mode:'on'},labels:{mode:'on'},dropoff:{mode:'on'},volunteers:{mode:'on'},
+    presale:{mode:'sched',from:'2026-12-01T09:00',to:'2027-02-11T21:00'},reports:{mode:S.sale.reportsOpen?'on':'off'},half:{mode:S.sale.half?'on':'sched',from:'2027-02-14T00:00',to:'2027-02-14T23:59'}}}
+  if(!S.presales){S.passNo=5003;S.psV2=1;const plus='Ticket includes a +1. Please carpool.',regs=[{n:'Priya S.',email:'priya@example.com',pass:5001,at:Date.now()-864e5},{n:'Marcus T.',email:'marcus@example.com',pass:5002,at:Date.now()-432e5}];
+    S.presales=[['Early Bird Pre-Sale','For workers with shifts totaling 12 hours. '+plus,'2027-02-10','12:00–9:00 PM','vol',12],
+     ['Peeps Pre-Sale','For workers with 6–10 hours, plus set-up and teardown workers. '+plus,'2027-02-10','3:00–9:00 PM','vol',6],
+     ['All Worker Pre-Sale','For workers with any shift. '+plus,'2027-02-10','5:00–9:00 PM','vol',2],
+     ['Drop & Go Seller Pre-Sale','For sellers who use Drop & Go and donate what is left. Tickets are handed out at Drop & Go. '+plus,'2027-02-11','9:00 AM–9:00 PM','sellers'],
+     ['Seller Pre-Sale','For registered sellers. Tickets are handed out at drop-off. '+plus,'2027-02-11','1:00–9:00 PM','sellers'],
+     ['VIP Pre-Sale','Open to anyone while tickets last. Also gets you into the half-price pre-sale. '+plus,'2027-02-11','5:00–9:00 PM','all',0,20],
+     ['Half-Price Pre-Sale','For sellers and VIP ticket holders. You can bring a +1.','2027-02-14','11:00 AM–5:00 PM','sellers']]
+     .map(([name,desc,date,time,who,hrs,price],i)=>({id:i+1,name,desc,date,time,who,hrs:hrs||0,price:price||0,cap:who==='all'?100:0,regs:who==='all'?regs:[]}))}
   if(S.sale.tax===undefined){S.sale.tax=7;S.sale.noTax=['Books']}
   S.pay=S.pay||[];S.register=S.register||'Register 1';
   S.sales.forEach((x,i)=>{x.no=x.no||1001+i;x.sub=x.sub??x.total;x.tax=x.tax??0;x.tenders=x.tenders||[{type:'Cash',amt:x.total}];x.change=x.change||0;x.register=x.register||'Register 1';x.refunds=x.refunds||[]});
@@ -756,10 +769,10 @@ function receiptHTML(x,log){const it=x.items.map(r=>{const i=S.items.find(k=>k.i
 
 function foot(){
   const f=isAdmin()?['Run the sale',[['sellers','Consignors'],['checkout','Checkout'],['reports','Reports'],['setup','Settings']]]:isPub()?['Sellers',[['login','Consignor login'],['signup','Become a seller']]]:['Your account',[['tags','Price tags'],['dropoff','Drop-off'],['volunteers','Volunteer shifts'],['account','Account']]];
-  const l=S.sale,c=[l.contactEmail?`<li><a href="mailto:${esc(l.contactEmail)}">${esc(l.contactEmail)}</a></li>`:'',l.contactPhone?`<li>${esc(l.contactPhone)}</li>`:'',l.website?`<li><a href="${esc(l.website)}">${esc(l.website.replace(/^https?:\/\//,''))}</a></li>`:'',l.mailList?`<li><a href="${esc(l.mailList)}" target="_blank" rel="noopener">Join our mailing list</a></li>`:''].join('');
+  const l=S.sale,c=[l.contactEmail?`<li><a href="mailto:${esc(l.contactEmail)}">${esc(l.contactEmail)}</a></li>`:'',l.contactPhone?`<li>${esc(l.contactPhone)}</li>`:'',l.website?`<li><a href="${esc(l.website)}">${esc(l.website.replace(/^https?:\/\/|\/$/g,''))}</a></li>`:'',l.mailList?`<li><a href="${esc(l.mailList)}" target="_blank" rel="noopener">Join our mailing list</a></li>`:''].join('');
   $('#foot').innerHTML=`<div class="fam-foot"><section><h2>${esc(l.name)}</h2><p>${esc(l.dates)}${l.venue?'<br>'+esc(l.venue):''}</p></section>
-   <section><h2>${f[0]}</h2><ul>${f[1].map(([h,x])=>`<li><a href="#${h}">${x}</a></li>`).join('')}</ul></section>${c?`<section><h2>Contact</h2><ul>${c}</ul></section>`:''}<section><h2>More sale tools</h2><ul><li><a href="https://javidcode.github.io/Little-Treasures-Tag-Maker-Web/">TagJot tag maker</a></li><li><a href="https://javidcode.github.io/Little-Treasures-Help-Desk/">Little T help desk</a></li></ul></section></div>
-   <div class="fam-fine"><p>TagDay is an independent prototype. The names, items and sales shown are samples.</p></div>`}
+   <section><h2>${f[0]}</h2><ul>${f[1].map(([h,x])=>`<li><a href="#${h}">${x}</a></li>`).join('')}</ul></section>${c?`<section><h2>${l.contactEmail||l.contactPhone?'Contact':'Official sale page'}</h2><ul>${c}</ul></section>`:''}<section><h2>More sale tools</h2><ul><li><a href="https://javidcode.github.io/Little-Treasures-Tag-Maker-Web/">TagJot tag maker</a></li><li><a href="https://javidcode.github.io/Little-Treasures-Help-Desk/">Little T help desk</a></li></ul></section></div>
+   <div class="fam-fine"><p>TagDay is an independent prototype, not affiliated with any sale. The people, items and sales figures shown are made up.</p>${l.notice?`<p>${esc(l.notice)}</p>`:''}</div>`}
 function stats(){
   const sold=S.items.filter(i=>i.sold),rev=sold.reduce((a,i)=>a+i.sold.price,0);
   if(isPub()){$('#stats').innerHTML='';$('#saleLine').textContent=S.sale.name+' · '+S.sale.dates;return}
@@ -775,7 +788,8 @@ welcome(){
   const ds=k=>S.appts.filter(a=>a.kind===k&&a.date).map(a=>a.date).sort(),rng=a=>!a.length?'':a[0]===a.at(-1)?dl({date:a[0]}):dl({date:a[0]})+' – '+dl({date:a.at(-1)});
   const r=S.sched.reg||{},h=S.sched.half||{},ps=S.presales.map(p=>p.date).filter(Boolean).sort();
   const rows=[['Consignor registration',r.mode==='sched'&&r.from?(Date.now()<new Date(r.from)?'Opens '+fdt(r.from):on('reg')?'Open now':'Closed'):on('reg')?'Open now':'Closed'],
-    ['Drop-off',rng(ds('Drop-off'))],['Sale days',S.sale.dates],['Half-price day',h.mode==='sched'&&h.from?dl({date:h.from.slice(0,10)}):on('half')?'Today':''],['Pick-up',rng(ds('Pick-up'))]].filter(x=>x[1]);
+    ['Drop-off',rng(ds('Drop-off'))],['Sale days',S.sale.dates],['Half-price day',h.mode==='sched'&&h.from?dl({date:h.from.slice(0,10)}):on('half')?'Today':''],['Pick-up',rng(ds('Pick-up'))],...String(S.sale.extra||'').split('\n').map(x=>x.split('|').map(y=>y.trim()))].filter(x=>x[1]);
+  if(on('reg')&&spotsLeft()<=0)rows[0][1]='Full: waitlist open';
   const left=spotsLeft(),ph=S.sale.photos||[],split=S.sale.split,tl=tiers(),top=tl.length?tl.at(-1).pct:Math.min(100,split+(S.sale.bonus||0));
   const art=(i,t)=>ph.length?`<img src="${esc(ph[i%ph.length])}" alt="">`:`<div class="fart f${i%4}"><span>${t}</span></div>`;
   const sec=(i,h,body,links)=>`<section class="fsec${i%2?' rev':''}"><div class="ftext"><h3>${h}</h3>${body}${links.map(([u,t])=>`<p><a href="${u}">${t} ›</a></p>`).join('')}</div><div class="fimg">${art(i+1,['Shop','Sell','Work'][i])}</div></section>`;
@@ -887,7 +901,7 @@ presale(){
   ${isAdmin()?`<div class="card" style="margin-top:20px;max-width:640px"><h3>Add a presale</h3><form id="newPs">
    <label for="pN">Name</label><input id="pN" required placeholder="e.g. Grandparents' night">
    <label for="pDe">Who it's for</label><input id="pDe">
-   <div class="row"><div><label for="pDa">Date</label><input id="pDa" type="date" required value="2027-03-11"></div><div><label for="pT">Time</label><input id="pT" required placeholder="6:00–7:00 PM"></div></div>
+   <div class="row"><div><label for="pDa">Date</label><input id="pDa" type="date" required value="2027-02-11"></div><div><label for="pT">Time</label><input id="pT" required placeholder="6:00–7:00 PM"></div></div>
    <div class="row"><div><label for="pW">Who can come</label><select id="pW"><option value="all">Anyone (shoppers sign up for a pass)</option><option value="sellers">Registered sellers</option><option value="vol">Volunteers with enough hours</option></select></div><div><label for="pH">Volunteer hours needed</label><input id="pH" type="number" min="0" step="0.5" value="2"></div></div>
    <div class="row"><div><label for="pC">Passes (for "Anyone")</label><input id="pC" type="number" min="1" value="100" required></div><div><label for="pPr">Price ($, 0 = free)</label><input id="pPr" type="number" min="0" step="0.5" value="0"></div></div>
    <div class="bar"><button>Add presale</button></div></form></div>`:''}`;
@@ -1110,7 +1124,7 @@ dropoff(){
     ${isAdmin()?`<div class="card" style="margin-top:16px"><h3>Add time slots</h3>
      <form id="slotF">
       <label for="sk">Type</label><select id="sk">${KINDS.map(k=>`<option>${k}</option>`).join('')}</select>
-      <div class="row"><div><label for="sday">Date</label><input id="sday" type="date" required value="2027-03-10"></div>
+      <div class="row"><div><label for="sday">Date</label><input id="sday" type="date" required value="2027-02-09"></div>
        <div><label for="scap">Families per slot</label><input id="scap" type="number" min="1" value="4" required></div></div>
       <div class="row"><div><label for="sfrom">Start</label><input id="sfrom" type="time" value="16:00" required></div>
        <div><label for="sto">End</label><input id="sto" type="time" value="18:00" required></div>
@@ -1121,7 +1135,7 @@ dropoff(){
    <div>${kinds.length?kinds.map(k=>`<h3 style="margin:4px 0 10px">${k}</h3><div class="shifts" style="margin-bottom:22px">${S.appts.filter(a=>a.kind===k).sort(byDate).map(a=>{
       const full=a.booked.length>=a.cap,me=a.booked.includes(S.current);
       return `<div class="card">
-       <div class="bar" style="margin:0;justify-content:space-between"><b>${esc(dl(a))} · ${esc(a.time)}</b>${isAdmin()?`<button class="alt sm" data-dslot="${a.id}" aria-label="Delete slot">Delete</button>`:''}</div>
+       <div class="bar" style="margin:0;justify-content:space-between"><b>${esc(dl(a))} · ${esc(a.time)}${a.note?` <span class="pill">${esc(a.note)}</span>`:''}</b>${isAdmin()?`<button class="alt sm" data-dslot="${a.id}" aria-label="Delete slot">Delete</button>`:''}</div>
        <div class="slots">${Array.from({length:a.cap},(_,i)=>`<i class="${i<a.booked.length?'f':''}"></i>`).join('')}</div>
        <div class="names">${a.booked.length?a.booked.map(id=>{const here=a.arrived.includes(id);return !isAdmin()?`<span class="pill">#${id}</span> `:`<button class="${here?'':'alt '}sm" style="min-height:32px;margin:2px 4px 2px 0" data-arr="${a.id}|${id}" title="${here?'Checked in':'Mark arrived'}">#${id}${here?' ✓':''}</button>`}).join(''):'Open'}</div>
        <div class="bar" style="margin-bottom:0"><button ${full||me||dis('dropoff')?'disabled':''} data-book="${a.id}">${me?'Booked':full?'Full':'Book #'+S.current}</button><span class="note">${a.booked.length} of ${a.cap} booked</span></div></div>`}).join('')}</div>`).join('')
@@ -1304,7 +1318,7 @@ volunteers(){
    <span class="note">${s.names.length} of ${s.slots} filled${isAdmin()&&s.cids.length?` · ${s.here.length} signed in${s.miss.length?` · ${s.miss.length} no-show`:''}`:''}</span></div>`}).join('')}</div>
   ${isAdmin()?`<div class="card" style="margin-top:20px;max-width:640px"><h3>Add a shift</h3><form id="shiftF">
    <label for="shR">Job</label><input id="shR" required placeholder="e.g. Cashier">
-   <div class="row"><div><label for="shD">Date</label><input id="shD" type="date" value="2027-03-12" required></div><div><label for="shT">Time</label><input id="shT" required placeholder="8:00–12:00"></div><div><label for="shN">People needed</label><input id="shN" type="number" min="1" value="4" required></div></div>
+   <div class="row"><div><label for="shD">Date</label><input id="shD" type="date" value="2027-02-12" required></div><div><label for="shT">Time</label><input id="shT" required placeholder="8:00–12:00"></div><div><label for="shN">People needed</label><input id="shN" type="number" min="1" value="4" required></div></div>
    <label class="check"><input type="checkbox" id="shB" checked>Counts toward the ${Math.min(100,S.sale.split+S.sale.bonus)}% volunteer rate</label>
    <div class="bar"><button>Add shift</button></div></form></div>`:''}`;
 },
@@ -1324,6 +1338,8 @@ setup(){
    <div class="row"><div><label for="sCity">Location name</label><input id="sCity" value="${esc(s.city)}" placeholder="e.g. Springfield"></div><div><label for="sVen">Venue</label><input id="sVen" value="${esc(s.venue)}"></div></div>
    <label for="sHead">Headline</label><input id="sHead" value="${esc(s.headline)}">
    <div class="row"><div><label for="sIg">Instagram link</label><input id="sIg" type="url" placeholder="https://" value="${esc(s.ig)}"></div><div><label for="sFb">Facebook link</label><input id="sFb" type="url" placeholder="https://" value="${esc(s.fb)}"></div></div>
+   <label for="sExtra">Extra key dates (one per line: what | when)</label><textarea id="sExtra" rows="4">${esc(s.extra)}</textarea>
+   <label for="sNot">Notice at the top of public pages (blank for none)</label><textarea id="sNot" rows="3">${esc(s.notice)}</textarea>
    <label for="sMl">Mailing list sign-up link</label><input id="sMl" type="url" placeholder="https://" value="${esc(s.mailList)}">
    <label>Photos for the slideshow and sections (up to 6)</label><div class="bar" style="margin-top:4px">${(s.photos||[]).map((u,i)=>`<span style="position:relative"><img src="${esc(u)}" alt="Photo ${i+1}" style="height:60px;width:90px;object-fit:cover;border-radius:6px"><button type="button" class="alt sm" data-rmphoto="${i}" style="position:absolute;right:2px;top:2px;padding:0 6px" aria-label="Remove photo ${i+1}">×</button></span>`).join('')}
     ${(s.photos||[]).length<6?'<label class="btnlike alt" for="sPhoto">Add photos…</label><input type="file" id="sPhoto" accept="image/*" multiple hidden>':''}</div>
@@ -1417,6 +1433,7 @@ setInterval(()=>{const s=document.querySelectorAll('.slides>div');if(s.length<2)
 function render(){IX=null;
   if(!isAdmin()&&!isPub())S.current=+S.role;
   const v=route();stats();foot();
+  {const n=S.sale.notice,w=S.sale.website,show=!!n&&(isPub()||v==='welcome');$('#demo').hidden=!show;$('#demo').innerHTML=show?`<p>${esc(n)}${w?` <a href="${esc(w)}" target="_blank" rel="noopener">Go to the official sale page</a>`:''}</p>`:''}
   document.querySelectorAll('#nav a').forEach(a=>a.hidden=!a.dataset.r.includes(RL()));
   $('#logout').hidden=isPub();$('#gear').hidden=$('#front').hidden=!isAdmin();$('#brand').href=$('#self').href='#'+(isAdmin()?'admin':isPub()?'welcome':'home');
   $('#navItems').textContent=isAdmin()?'Items & labels':'My items';
@@ -1564,7 +1581,7 @@ main.addEventListener('submit',e=>{
     if($('#ckN'))Object.assign(o.chk,{next:Math.max(1,Math.round(+$('#ckN').value||o.chk.next)),memo:$('#ckM').value,addr:$('#ckA').checked,two:$('#ckT').checked});
     if($('.spm')){o.payoutMethods=[...document.querySelectorAll('.spm:checked')].map(x=>x.value);if(!o.payoutMethods.length)o.payoutMethods=['Check at pick-up'];S.consignors.forEach(c=>{if(!o.payoutMethods.includes(c.payBy))c.payBy=o.payoutMethods[0]})}
     if($('#vth0'))o.volTiers=[0,1,2].map(i=>({hrs:+$('#vth'+i).value||0,pct:Math.min(100,+$('#vtp'+i).value||0)})).filter(t=>t.hrs>0&&t.pct>0);
-    if($('#sVen'))Object.assign(o,{city:$('#sCity').value.trim(),venue:$('#sVen').value.trim(),headline:$('#sHead').value.trim()||o.headline,ig:$('#sIg').value.trim(),fb:$('#sFb').value.trim(),mailList:$('#sMl').value.trim()});
+    if($('#sVen'))Object.assign(o,{city:$('#sCity').value.trim(),venue:$('#sVen').value.trim(),headline:$('#sHead').value.trim()||o.headline,ig:$('#sIg').value.trim(),fb:$('#sFb').value.trim(),mailList:$('#sMl').value.trim(),extra:$('#sExtra').value.trim(),notice:$('#sNot').value.trim()});
     if($('#tlAcc'))Object.assign(o.tag,{style:$('#tlSty').value,gender:$('#tlGen').checked,donateBox:$('#tlDon').checked,name:$('#tlName').checked,band:$('#tlBand').checked,hole:$('#tlHole').checked,acc:$('#tlAcc').value,cut:$('#tlCut').value,across:+$('#tlAcr').value,foot:$('#tlFoot').value.trim()});
     if($('#shEarn'))o.show={earn:$('#shEarn').checked,potential:$('#shPot').checked,soldList:$('#shSold').checked};
     if($('.sem')){document.querySelectorAll('.sem').forEach(x=>o.emails[x.value]=x.checked);o.emails.dropDays=Math.max(0,n('sdd',o.emails.dropDays))}
@@ -1698,7 +1715,7 @@ main.addEventListener('click',e=>{
         agreed:Date.now()-864e5,registered:true,paid:true,offered:false,blocked:false,notes:'',pickup:'',rate:null,paidOut:null,pickedUp:null,unsold:rnd()<.3?'donate':'pickup',payBy:pick(S.sale.payoutMethods)});
       const lines={};const n=20+Math.floor(rnd()*110);for(let j=0;j<n;j++){const pr=pick(P),dc=rnd()<.7,key=pr+'-'+dc;lines[key]=lines[key]||{price:pr,qty:0,disc:dc};lines[key].qty++}
       c.orders=[{at:Date.now()-5*864e5,lines:Object.values(lines)}];S.consignors.push(c);
-      let g=0;Object.values(lines).forEach(l=>{for(let q=0;q<l.qty;q++)if(rnd()<.62){const half=l.disc&&rnd()<.25;g++;S.items.push({id:`${id}-G${g}`,c:id,desc:'Price label',size:'—',cat:'Other',price:l.price,disc:l.disc,donate:false,sold:{price:half?l.price/2:l.price,at:half?new Date(2027,2,13,8+rnd()*6).getTime():new Date(2027,2,11+Math.floor(rnd()*2),9+rnd()*10).getTime()},label:true,generic:true,in:true})}})}
+      let g=0;Object.values(lines).forEach(l=>{for(let q=0;q<l.qty;q++)if(rnd()<.62){const half=l.disc&&rnd()<.25;g++;S.items.push({id:`${id}-G${g}`,c:id,desc:'Price label',size:'—',cat:'Other',price:l.price,disc:l.disc,donate:false,sold:{price:half?l.price/2:l.price,at:half?new Date(2027,1,14,11+rnd()*6).getTime():new Date(2027,1,12+Math.floor(rnd()*2),10+rnd()*9).getTime()},label:true,generic:true,in:true})}})}
     S.sale.regCap=Math.max(S.sale.regCap||0,S.consignors.length);render();snap(`Loaded ${S.consignors.length.toLocaleString()} consignors and ${S.items.filter(i=>i.sold).length.toLocaleString()} sold labels${tooBig?'. Too big to save in this browser; reloading resets it.':''}`)}
 });
 if(!S.sampleV)fillSample();

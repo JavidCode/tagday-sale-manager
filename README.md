@@ -4,4 +4,4 @@ A prototype sale manager for seasonal kids' consignment sales: consignor registr
 
 **Live demo:** https://javidcode.github.io/tagday-sale-manager/
 
-It's a single HTML file. All data is made-up sample data kept in your own browser (localStorage); nothing is sent anywhere. Use "Viewing as" in the header to switch between the sale admin, a consignor, and a logged-out shopper. Settings → Data → Reset to sample data starts over.
+It's a single HTML file. The people, items and sales are made up and kept in your own browser (localStorage); nothing is sent anywhere. The sale dates and rules come from the public Little Treasures Louisville page (littletsale.com), read Dec 27, 2026. This is an independent demo, not the official site. Use "Viewing as" in the header to switch between the sale admin, a consignor, and a logged-out shopper. Settings → Data → Reset to sample data starts over.
