@@ -27,7 +27,7 @@
   --fam-link: light-dark(#2f7d5b, #8fd6b4);
   --fam-band: light-dark(#2f7d5b, #1d4a37);       /* header and footer */
   --fam-band-ink: #ffffff;
-  --fam-band-muted: #e4f2ea;
+  --fam-band-muted: #ffffff;
   --fam-yellow: #f2c230;
   --fam-yellow-ink: #23201b;
   --fam-red: light-dark(#b4402f, #ff9a86);
@@ -103,7 +103,7 @@
   font: 600 15px/1.3 var(--fam-text); text-align: left; text-decoration: underline; text-decoration-color: var(--fam-yellow);
   text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer;
 }
-.fam-fine { margin: 20px auto 0; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .3); font-size: 13px; color: var(--fam-band-muted); }
+.fam-fine { margin: 20px auto 0; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .3); font-size: 14px; color: var(--fam-band-muted); }
 .fam-fine p { margin: 0 0 4px; }
 
 .fam-header :focus-visible, .fam-footer :focus-visible { outline: 3px solid var(--fam-yellow); outline-offset: 2px; }
@@ -304,13 +304,16 @@ summary{cursor:pointer;font-weight:700}
 <body>
 <header class="fam-header">
   <div class="fam-bar wide">
-    <h1><a class="fam-brand" href="#" id="brand"><!--ic--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f7d5b"/><g transform="translate(-3 -2) rotate(-18 32 32)"><path d="M20 13h24a3 3 0 0 1 3 3v29l-15 9-15-9V16a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="32" cy="21" r="3.6" fill="#f2c230"/><g fill="#1f2a24"><rect x="22" y="29" width="2" height="12"/><rect x="25.5" y="29" width="1" height="12"/><rect x="28" y="29" width="2.6" height="12"/><rect x="32" y="29" width="1" height="12"/><rect x="34.4" y="29" width="2" height="12"/><rect x="38" y="29" width="1" height="12"/><rect x="40.2" y="29" width="1.8" height="12"/></g></g><rect x="35.5" y="36.5" width="23" height="22" rx="5" fill="#2f7d5b"/><rect x="37.5" y="38.5" width="19" height="18" rx="3.2" fill="#f2c230"/><path d="M37.500 44.500v-2.800a3.200 3.200 0 0 1 3.200-3.200h12.600a3.200 3.200 0 0 1 3.200 3.200v2.800z" fill="#1f2a24"/><g stroke="#fff" stroke-width="1.800" stroke-linecap="round"><path d="M42.500 37v3.600M51.500 37v3.600"/></g><path d="M42.800 50.400l3 3 5.600-5.800" fill="none" stroke="#1f2a24" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg><!--/ic--><span class="fam-name">Tag<span>Day</span></span></a></h1>
+    <h1><a class="fam-brand" href="#" id="brand"><!--ic--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f7d5b"/><g transform="translate(-3 -2) rotate(-18 32 32)"><path d="M20 13h24a3 3 0 0 1 3 3v29l-15 9-15-9V16a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="32" cy="21" r="3.6" fill="#b4402f"/><g fill="#1f2a24"><rect x="22" y="29" width="2" height="12"/><rect x="25.5" y="29" width="1" height="12"/><rect x="28" y="29" width="2.6" height="12"/><rect x="32" y="29" width="1" height="12"/><rect x="34.4" y="29" width="2" height="12"/><rect x="38" y="29" width="1" height="12"/><rect x="40.2" y="29" width="1.8" height="12"/></g></g><rect x="35.5" y="36.5" width="23" height="22" rx="5" fill="#2f7d5b"/><rect x="37.5" y="38.5" width="19" height="18" rx="3.2" fill="#f2c230"/><path d="M37.500 44.500v-2.800a3.200 3.200 0 0 1 3.200-3.200h12.600a3.200 3.200 0 0 1 3.200 3.200v2.800z" fill="#b4402f"/><g stroke="#fff" stroke-width="1.800" stroke-linecap="round"><path d="M42.500 37v3.600M51.500 37v3.600"/></g><path d="M42.800 50.400l3 3 5.600-5.800" fill="none" stroke="#1f2a24" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg><!--/ic--><span class="fam-name">Tag<span>Day</span></span></a></h1>
     <div class="fam-actions">
       <select id="role" class="fam-select" aria-label="Viewing as"></select>
       <details class="fam-menu" id="acct"><summary class="fam-hbtn">Menu <span class="fam-chev" aria-hidden="true"></span></summary><div class="fam-pop">
         <a href="#setup" id="gear"><span>Settings<small>Sale details, dates, tags and payouts</small></span></a>
         <a href="#welcome" id="front"><span>Public homepage<small>What shoppers and new sellers see</small></span></a>
-        <button type="button" id="logout"><span>Log out</span></button></div></details>
+        <button type="button" id="logout"><span>Log out</span></button>
+        <a href="#" id="self" aria-current="page"><img src="icons/icon.svg" alt="" width="34" height="34"><span>TagDay<small>Sale manager demo</small></span></a>
+        <a href="https://javidcode.github.io/Little-Treasures-Tag-Maker-Web/"><img src="icons/tagjot.svg" alt="" width="34" height="34"><span>TagJot<small>Make price tags</small></span></a>
+        <a href="https://javidcode.github.io/Little-Treasures-Help-Desk/"><img src="icons/helpdesk.svg" alt="" width="34" height="34"><span>Little T help desk<small>Answers for sellers and shoppers</small></span></a></div></details>
     </div>
   </div>
   <div class="top"><p class="sub" id="saleLine">Consignment sale manager</p><div class="stats" id="stats"></div></div>
@@ -750,7 +753,7 @@ function foot(){
   const f=isAdmin()?['Run the sale',[['sellers','Consignors'],['checkout','Checkout'],['reports','Reports'],['setup','Settings']]]:isPub()?['Sellers',[['login','Consignor login'],['signup','Become a seller']]]:['Your account',[['tags','Price tags'],['dropoff','Drop-off'],['volunteers','Volunteer shifts'],['account','Account']]];
   const l=S.sale,c=[l.contactEmail?`<li><a href="mailto:${esc(l.contactEmail)}">${esc(l.contactEmail)}</a></li>`:'',l.contactPhone?`<li>${esc(l.contactPhone)}</li>`:'',l.website?`<li><a href="${esc(l.website)}">${esc(l.website.replace(/^https?:\/\//,''))}</a></li>`:'',l.mailList?`<li><a href="${esc(l.mailList)}" target="_blank" rel="noopener">Join our mailing list</a></li>`:''].join('');
   $('#foot').innerHTML=`<div class="fam-foot"><section><h2>${esc(l.name)}</h2><p>${esc(l.dates)}${l.venue?'<br>'+esc(l.venue):''}</p></section>
-   <section><h2>${f[0]}</h2><ul>${f[1].map(([h,x])=>`<li><a href="#${h}">${x}</a></li>`).join('')}</ul></section>${c?`<section><h2>Contact</h2><ul>${c}</ul></section>`:''}</div>
+   <section><h2>${f[0]}</h2><ul>${f[1].map(([h,x])=>`<li><a href="#${h}">${x}</a></li>`).join('')}</ul></section>${c?`<section><h2>Contact</h2><ul>${c}</ul></section>`:''}<section><h2>More sale tools</h2><ul><li><a href="https://javidcode.github.io/Little-Treasures-Tag-Maker-Web/">TagJot tag maker</a></li><li><a href="https://javidcode.github.io/Little-Treasures-Help-Desk/">Little T help desk</a></li></ul></section></div>
    <div class="fam-fine"><p>TagDay is an independent prototype. The names, items and sales shown are samples.</p></div>`}
 function stats(){
   const sold=S.items.filter(i=>i.sold),rev=sold.reduce((a,i)=>a+i.sold.price,0);
@@ -1410,7 +1413,7 @@ function render(){IX=null;
   if(!isAdmin()&&!isPub())S.current=+S.role;
   const v=route();stats();foot();
   document.querySelectorAll('#nav a').forEach(a=>a.hidden=!a.dataset.r.includes(RL()));
-  $('#logout').hidden=isPub();$('#gear').hidden=$('#front').hidden=!isAdmin();$('#acct').hidden=isPub();$('#brand').href='#'+(isAdmin()?'admin':isPub()?'welcome':'home');
+  $('#logout').hidden=isPub();$('#gear').hidden=$('#front').hidden=!isAdmin();$('#brand').href=$('#self').href='#'+(isAdmin()?'admin':isPub()?'welcome':'home');
   $('#navItems').textContent=isAdmin()?'Items & labels':'My items';
   if(v!=='home')S.confirmUnreg=false;
   if(v!=='setup')S.confirmSeason=false;
